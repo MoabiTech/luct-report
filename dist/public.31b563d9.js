@@ -207,11 +207,11 @@
       });
     }
   }
-})({"5j6Kf":[function(require,module,exports,__globalThis) {
+})({"5Ps5G":[function(require,module,exports,__globalThis) {
 var global = arguments[3];
 var HMR_HOST = null;
 var HMR_PORT = null;
-var HMR_SERVER_PORT = 1234;
+var HMR_SERVER_PORT = 65234;
 var HMR_SECURE = false;
 var HMR_ENV_HASH = "439701173a9199ea";
 var HMR_USE_SSE = false;
@@ -16389,7 +16389,7 @@ function Login({ onLogin }) {
             password
         };
         try {
-            const response = await fetch(`http://localhost:3001${endpoint}`, {
+            const response = await fetch(`/api${endpoint}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -19735,7 +19735,7 @@ function Reports() {
     }, []);
     const fetchReports = async (query = '')=>{
         try {
-            const url = query ? `http://localhost:3001/reports/search?query=${encodeURIComponent(query)}` : 'http://localhost:3001/reports';
+            const url = query ? `/api/reports/search?query=${encodeURIComponent(query)}` : '/api/reports';
             const response = await fetch(url);
             const data = await response.json();
             setReports(data);
@@ -19749,7 +19749,7 @@ function Reports() {
         fetchReports(query);
     };
     const handleDownload = ()=>{
-        const url = 'http://localhost:3001/reports/download/excel';
+        const url = '/api/reports/download/excel';
         // Open the URL in a new tab to trigger download
         window.open(url, '_blank');
     };
@@ -20454,6 +20454,6 @@ $RefreshReg$(_c, "StudentDashboard");
   globalThis.$RefreshReg$ = prevRefreshReg;
   globalThis.$RefreshSig$ = prevRefreshSig;
 }
-},{"react/jsx-dev-runtime":"dVPUn","react":"jMk1U","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","@parcel/transformer-react-refresh-wrap/lib/helpers/helpers.js":"7h6Pi"}],"lW6qc":[function() {},{}]},["5j6Kf","a0t4e"], "a0t4e", "parcelRequire2d3f", {}, null, null, "http://localhost:1234")
+},{"react/jsx-dev-runtime":"dVPUn","react":"jMk1U","@parcel/transformer-js/src/esmodule-helpers.js":"jnFvT","@parcel/transformer-react-refresh-wrap/lib/helpers/helpers.js":"7h6Pi"}],"lW6qc":[function() {},{}]},["5Ps5G","a0t4e"], "a0t4e", "parcelRequire2d3f", {}, null, null, "http://localhost:65234")
 
 //# sourceMappingURL=public.31b563d9.js.map

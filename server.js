@@ -1,6 +1,6 @@
 // Complete server.js for LUCT Reporting App
 const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
+const mysql = require('mysql2');
 const cors = require('cors');
 const ExcelJS = require('exceljs');
 
@@ -12,60 +12,70 @@ app.use(cors());
 app.use(express.json());
 
 // Database connection
-const db = new sqlite3.Database('./luct.db', (err) => {
+const connection = mysql.createConnection({
+  host: 'localhost',
+  user: 'root',
+  password: 'moabi1608',
+  database: 'luct_report'
+});
+
+connection.connect((err) => {
   if (err) {
-    console.error('Error opening database:', err.message);
-  } else {
-    console.log('Connected to SQLite database.');
-    // Create reports table if it doesn't exist
-    db.run(`CREATE TABLE IF NOT EXISTS reports (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      facultyName TEXT,
-      className TEXT,
-      weekOfReporting TEXT,
-      dateOfLecture TEXT,
-      courseCode TEXT,
-      lecturerName TEXT,
-      actualStudentsPresent INTEGER,
-      totalRegisteredStudents INTEGER,
-      venue TEXT,
-      scheduledTime TEXT,
-      topicTaught TEXT,
-      learningOutcomes TEXT,
-      recommendations TEXT
-    )`, (err) => {
-      if (err) {
-        console.error('Error creating table:', err.message);
-      } else {
-        console.log('Reports table ready.');
-        // Insert sample data if table is empty
-        db.get('SELECT COUNT(*) as count FROM reports', (err, row) => {
-          if (err) {
-            console.error('Error checking table:', err.message);
-          } else if (row.count === 0) {
-            const sampleData = [
-              ['Faculty of Science', 'CS101', 'Week 1', '2023-09-01', 'CS101', 'Dr. Smith', 25, 30, 'Room 101', '10:00 AM', 'Introduction to Programming', 'Understand basic concepts', 'Review more examples'],
-              ['Faculty of Engineering', 'ME201', 'Week 2', '2023-09-08', 'ME201', 'Prof. Johnson', 20, 25, 'Lab 1', '2:00 PM', 'Thermodynamics Basics', 'Learn laws of thermodynamics', 'Practice problems'],
-            ];
-            const stmt = db.prepare('INSERT INTO reports (facultyName, className, weekOfReporting, dateOfLecture, courseCode, lecturerName, actualStudentsPresent, totalRegisteredStudents, venue, scheduledTime, topicTaught, learningOutcomes, recommendations) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-            sampleData.forEach(row => stmt.run(row));
-            stmt.finalize();
-            console.log('Sample data inserted.');
-          }
-        });
-      }
-    });
+    console.error('Error connecting to MySQL database:', err.message);
+    return;
   }
+  console.log('Connected to MySQL database.');
+  // Create reports table if it doesn't exist
+  connection.query(`CREATE TABLE IF NOT EXISTS reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    facultyName VARCHAR(255),
+    className VARCHAR(255),
+    weekOfReporting VARCHAR(255),
+    dateOfLecture DATE,
+    courseCode VARCHAR(255),
+    lecturerName VARCHAR(255),
+    actualStudentsPresent INT,
+    totalRegisteredStudents INT,
+    venue VARCHAR(255),
+    scheduledTime VARCHAR(255),
+    topicTaught TEXT,
+    learningOutcomes TEXT,
+    recommendations TEXT
+  )`, (err) => {
+    if (err) {
+      console.error('Error creating table:', err.message);
+    } else {
+      console.log('Reports table ready.');
+      // Insert sample data if table is empty
+      connection.query('SELECT COUNT(*) as count FROM reports', (err, results) => {
+        if (err) {
+          console.error('Error checking table:', err.message);
+        } else if (results[0].count === 0) {
+          const sampleData = [
+            ['Faculty of Science', 'CS101', 'Week 1', '2023-09-01', 'CS101', 'Dr. Smith', 25, 30, 'Room 101', '10:00 AM', 'Introduction to Programming', 'Understand basic concepts', 'Review more examples'],
+            ['Faculty of Engineering', 'ME201', 'Week 2', '2023-09-08', 'ME201', 'Prof. Johnson', 20, 25, 'Lab 1', '2:00 PM', 'Thermodynamics Basics', 'Learn laws of thermodynamics', 'Practice problems'],
+          ];
+          const sql = 'INSERT INTO reports (facultyName, className, weekOfReporting, dateOfLecture, courseCode, lecturerName, actualStudentsPresent, totalRegisteredStudents, venue, scheduledTime, topicTaught, learningOutcomes, recommendations) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+          sampleData.forEach(row => {
+            connection.query(sql, row, (err) => {
+              if (err) console.error('Error inserting sample data:', err.message);
+            });
+          });
+          console.log('Sample data inserted.');
+        }
+      });
+    }
+  });
 });
 
 // API Endpoints
 app.get('/reports', (req, res) => {
   const sql = 'SELECT * FROM reports';
-  db.all(sql, [], (err, rows) => {
+  connection.query(sql, (err, results) => {
     if (err) {
       res.status(500).json({ error: err.message });
     } else {
-      res.json(rows);
+      res.json(results);
     }
   });
 });
@@ -77,11 +87,11 @@ app.get('/reports/search', (req, res) => {
   }
   const sql = `SELECT * FROM reports WHERE facultyName LIKE ? OR className LIKE ? OR courseCode LIKE ? OR lecturerName LIKE ? OR topicTaught LIKE ?`;
   const params = Array(5).fill(`%${query}%`);
-  db.all(sql, params, (err, rows) => {
+  connection.query(sql, params, (err, results) => {
     if (err) {
       res.status(500).json({ error: err.message });
     } else {
-      res.json(rows);
+      res.json(results);
     }
   });
 });
@@ -89,7 +99,7 @@ app.get('/reports/search', (req, res) => {
 app.get('/reports/download/excel', async (req, res) => {
   try {
     const sql = 'SELECT * FROM reports';
-    db.all(sql, [], async (err, results) => {
+    connection.query(sql, async (err, results) => {
       if (err) {
         return res.status(500).json({ error: err.message });
       }

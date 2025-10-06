@@ -10,7 +10,7 @@ function Reports() {
 
   const fetchReports = async (query = '') => {
     try {
-      const url = query ? `http://localhost:3001/reports/search?query=${encodeURIComponent(query)}` : 'http://localhost:3001/reports';
+      const url = query ? `/api/reports/search?query=${encodeURIComponent(query)}` : '/api/reports';
       const response = await fetch(url);
       const data = await response.json();
       setReports(data);
@@ -26,7 +26,7 @@ function Reports() {
   };
 
   const handleDownload = () => {
-    const url = 'http://localhost:3001/reports/download/excel';
+    const url = '/api/reports/download/excel';
     // Open the URL in a new tab to trigger download
     window.open(url, '_blank');
   };
